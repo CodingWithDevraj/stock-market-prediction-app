@@ -33,7 +33,9 @@ const Dashboard = () => {
       // Fetch all ticker prices in parallel instead of sequentially
       const results = await Promise.allSettled(
         watchlist.map(ticker =>
-          axios.get(`/api/live_price?ticker=${ticker}`)
+          axios.get(
+  `https://stock-market-prediction-app-eqio.onrender.com/live_price?ticker=${ticker}`
+)
             .then(res => ({ ticker, price: res.data.live_price }))
         )
       );
@@ -69,7 +71,9 @@ const Dashboard = () => {
     setVolData(null);
     setMcData(null);
     try {
-      const res = await axios.get(`/api/stock?ticker=${selectedTicker}`);
+      const res = await axios.get(
+  `https://stock-market-prediction-app-eqio.onrender.com/stock?ticker=${selectedTicker}`
+);
       setStockData(res.data);
       // We still update prices for the selected ticker just in case
       setPrices(prev => ({ ...prev, [selectedTicker]: res.data.live_price }));
@@ -85,19 +89,39 @@ const Dashboard = () => {
     try {
       const S = stockData.live_price;
 
-      const volRes = await axios.get(`/api/volatility?ticker=${selectedTicker}`);
-      setVolData(volRes.data);
+      const volRes = await axios.get(
+  `https://stock-market-prediction-app-eqio.onrender.com/volatility?ticker=${selectedTicker}`
+);
 
       const actualSigma = volRes.data.sigma;
 
-      const pRes = await axios.get(`/api/price`, {
-        params: { S, K: strike || S, T: maturity, r: riskFree, sigma: actualSigma }
-      });
+      const pRes = await axios.get(
+  `https://stock-market-prediction-app-eqio.onrender.com/price`,
+  {
+    params: {
+      S,
+      K: strike || S,
+      T: maturity,
+      r: riskFree,
+      sigma: actualSigma
+    }
+  }
+);
       setPriceData(pRes.data);
 
-      const mcRes = await axios.get(`/api/montecarlo`, {
-        params: { S, K: strike || S, T: maturity, r: riskFree, sigma: actualSigma, simulations: 300 }
-      });
+      const mcRes = await axios.get(
+  `https://stock-market-prediction-app-eqio.onrender.com/montecarlo`,
+  {
+    params: {
+      S,
+      K: strike || S,
+      T: maturity,
+      r: riskFree,
+      sigma: actualSigma,
+      simulations: 300
+    }
+  }
+);
       setMcData(mcRes.data);
 
     } catch (e) {
